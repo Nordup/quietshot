@@ -4,6 +4,15 @@ All notable changes to quietshot are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Multi-monitor computer-use capture: `quietshot cu-capture FILE X Y W H` promotes a
+  whole-monitor-at-origin grab (Claude Desktop's default full-screen request) to the
+  full multi-monitor desktop, while passing `zoom`/sub-region requests through
+  unchanged. The Claude Desktop recipe now wires `COWORK_SCREENSHOT_CMD` through
+  `cu-capture`, so computer-use screenshots span every monitor.
+
 ## [1.0.0] - 2026-07-01
 
 ### Added

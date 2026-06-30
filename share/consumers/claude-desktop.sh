@@ -84,7 +84,7 @@ case "${1:-}" in
 #!/usr/bin/env bash
 # $MARKER — makes Claude Desktop computer-use captures go through quietshot
 # (silent: no prompt/flash/sound). Remove with: quietshot uninstall
-export COWORK_SCREENSHOT_CMD="$QS_BIN {FILE} {X} {Y} {W} {H}"
+export COWORK_SCREENSHOT_CMD="$QS_BIN cu-capture {FILE} {X} {Y} {W} {H}"
 exec "$REAL" "\$@"
 EOF
     chmod +x "$SHIM"

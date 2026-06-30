@@ -81,18 +81,41 @@ def clamp_region(iw, ih, x, y, w, h):
     return cx, cy, cw, ch
 
 
-def capture(output, x=0, y=0, w=0, h=0):
+def wants_full_desktop(x, y, w, h, iw, ih):
+    """Should a region request be promoted to a full multi-monitor capture?
+
+    Claude Desktop's computer-use grabs one whole monitor at a time (default: the
+    primary, anchored at the virtual-desktop origin) and passes that monitor's
+    bounds as the crop region; its ``zoom`` action passes an arbitrary sub-rect.
+    On a multi-monitor desktop the primary is a full-height (monitors side by
+    side) or full-width (stacked) slab smaller than the whole portal image. Treat
+    exactly that case as "capture everything" so all screens are returned.
+    Requiring the (0, 0) origin keeps the caller's click-coordinate offset at
+    zero, so coordinates still line up across every monitor; zooms and
+    non-origin grabs are left untouched.
+    """
+    if not (x == 0 and y == 0 and w > 0 and h > 0):
+        return False
+    return (h >= ih and w < iw) or (w >= iw and h < ih)
+
+
+def capture(output, x=0, y=0, w=0, h=0, multihead=False):
     """Capture the desktop to ``output`` (PNG).
 
     If ``w`` and ``h`` are both > 0, crop to the region (x, y, w, h) in
     full-desktop logical-pixel space (the same space Claude Desktop passes);
     out-of-bounds values are clamped. Otherwise the whole desktop is written.
+    When ``multihead`` is set, a single-whole-monitor request anchored at the
+    desktop origin is promoted to the full multi-monitor desktop (see
+    ``wants_full_desktop``); zoom/sub-region requests are unaffected.
     The write is atomic (temp file + os.replace).
     """
     src = _portal_screenshot()
     try:
         pixbuf = GdkPixbuf.Pixbuf.new_from_file(src)
         x, y, w, h = int(x), int(y), int(w), int(h)
+        if multihead and wants_full_desktop(x, y, w, h, pixbuf.get_width(), pixbuf.get_height()):
+            w = h = 0  # promote to the whole desktop -> all monitors
         if w > 0 and h > 0:
             cx, cy, cw, ch = clamp_region(pixbuf.get_width(), pixbuf.get_height(), x, y, w, h)
             pixbuf = pixbuf.new_subpixbuf(cx, cy, cw, ch)
@@ -108,14 +131,14 @@ def capture(output, x=0, y=0, w=0, h=0):
     return output
 
 
-def main(argv):
+def main(argv, multihead=False):
     if not argv:
         sys.stderr.write("usage: quietshot OUTPUT.png [X Y W H]\n")
         return 2
     output = argv[0]
     try:
         coords = [int(v) for v in argv[1:5]] if len(argv) >= 5 else [0, 0, 0, 0]
-        capture(output, *coords)
+        capture(output, *coords, multihead=multihead)
     except Exception as e:  # noqa: BLE001
         sys.stderr.write("quietshot: %s\n" % e)
         return 1

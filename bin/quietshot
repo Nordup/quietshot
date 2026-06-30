@@ -6,6 +6,7 @@ Dispatch (one binary):
   quietshot OUTPUT.png [X Y W H]      capture (default: anything that looks like a path)
   quietshot doctor                    diagnostics + live self-test
   quietshot grant <app-id>...         pre-seed the Screenshot portal permission
+  quietshot cu-capture FILE X Y W H   capture; promote a full-monitor grab to all monitors
   quietshot install [--consumer X]    install/repair (delegates to lib/installer.sh)
   quietshot uninstall                 remove everything quietshot installed
   quietshot --version | --help
@@ -18,7 +19,7 @@ QS_ROOT = os.path.dirname(QS_BIN)
 sys.path.insert(0, os.path.join(QS_ROOT, "src"))
 
 VERSION = "1.0.0"
-RESERVED = {"doctor", "install", "uninstall", "grant", "--version", "-V", "--help", "-h"}
+RESERVED = {"doctor", "install", "uninstall", "grant", "cu-capture", "--version", "-V", "--help", "-h"}
 
 HELP = """quietshot %s — desktop screenshots on GNOME/Wayland with no portal prompt,
 no shutter sound, and no screen flash. For unattended/automated capture.
@@ -54,6 +55,9 @@ def main(argv):
     if _looks_like_capture(cmd):
         import capture
         return capture.main(argv)
+    if cmd == "cu-capture":  # Claude Desktop computer-use: full-monitor grab -> all monitors
+        import capture
+        return capture.main(argv[1:], multihead=True)
     if cmd == "doctor":
         import doctor
         return doctor.main(argv[1:])
