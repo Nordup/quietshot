@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+# quietshot-managed
+"""quietshot — silent unattended screenshots on Linux/Wayland.
+
+Dispatch (one binary):
+  quietshot OUTPUT.png [X Y W H]      capture (default: anything that looks like a path)
+  quietshot doctor                    diagnostics + live self-test
+  quietshot grant <app-id>...         pre-seed the Screenshot portal permission
+  quietshot install [--consumer X]    install/repair (delegates to lib/installer.sh)
+  quietshot uninstall                 remove everything quietshot installed
+  quietshot --version | --help
+"""
+import os
+import sys
+
+QS_BIN = os.path.dirname(os.path.realpath(__file__))
+QS_ROOT = os.path.dirname(QS_BIN)
+sys.path.insert(0, os.path.join(QS_ROOT, "src"))
+
+VERSION = "1.0.0"
+RESERVED = {"doctor", "install", "uninstall", "grant", "--version", "-V", "--help", "-h"}
+
+HELP = """quietshot %s — desktop screenshots on GNOME/Wayland with no portal prompt,
+no shutter sound, and no screen flash. For unattended/automated capture.
+
+Usage:
+  quietshot OUTPUT.png             capture the full desktop
+  quietshot OUTPUT.png X Y W H     capture a region (full-desktop logical pixels)
+  quietshot doctor                 check the setup (PASS/WARN/FAIL) + live self-test
+  quietshot grant <app-id>...      let another app id capture silently
+  quietshot install [--consumer X] install / repair the setup
+  quietshot uninstall              remove everything quietshot installed
+  quietshot --version | --help
+
+Dispatch: a first argument containing '/' or not matching a sub-command is an
+OUTPUT path (so 'quietshot ./doctor' captures to a file literally named doctor).""" % VERSION
+
+
+def _looks_like_capture(arg):
+    return ("/" in arg) or (arg not in RESERVED)
+
+
+def main(argv):
+    if not argv:
+        sys.stderr.write(HELP + "\n")
+        return 2
+    cmd = argv[0]
+    if cmd in ("--version", "-V"):
+        print("quietshot " + VERSION)
+        return 0
+    if cmd in ("--help", "-h"):
+        print(HELP)
+        return 0
+    if _looks_like_capture(cmd):
+        import capture
+        return capture.main(argv)
+    if cmd == "doctor":
+        import doctor
+        return doctor.main(argv[1:])
+    if cmd == "grant":
+        import permstore
+        return permstore.main(argv[1:])
+    if cmd in ("install", "uninstall"):
+        script = os.path.join(QS_ROOT, "lib", "installer.sh")
+        if not os.path.isfile(script):
+            sys.stderr.write("quietshot: installer engine not found at %s\n" % script)
+            return 1
+        os.execv(script, [script, cmd] + argv[1:])
+    sys.stderr.write("quietshot: unknown command %r (try --help)\n" % cmd)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

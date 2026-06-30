@@ -1,0 +1,11 @@
+{
+  "name": "quietshot",
+  "owner": { "name": "quietshot" },
+  "plugins": [
+    {
+      "name": "quietshot",
+      "source": "./",
+      "description": "Silent unattended screenshots on Linux/Wayland — no portal prompt, no shutter sound, no flash."
+    }
+  ]
+}

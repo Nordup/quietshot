@@ -1,0 +1,7 @@
+{
+  "uuid": "noscreenshotflash@quietshot.local",
+  "name": "No Screenshot Flash (quietshot)",
+  "description": "Suppresses the white screen flash GNOME shows when a screenshot is taken, so automated/unattended captures are visually silent. Installed by quietshot (the installer rewrites shell-version for your GNOME).",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51", "52"],
+  "version": 1
+}

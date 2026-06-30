@@ -1,0 +1,8 @@
+{
+  "name": "quietshot",
+  "version": "1.0.0",
+  "description": "Silent unattended screenshots on Linux/Wayland — no portal prompt, no shutter sound, no screen flash. Installs a tool-agnostic capture CLI (quietshot) and teaches agents to set it up and use it for computer-use/automation.",
+  "homepage": "https://github.com/Nordup/quietshot",
+  "license": "MIT",
+  "keywords": ["screenshot", "wayland", "gnome", "computer-use", "automation", "linux"]
+}

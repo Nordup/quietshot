@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# quietshot consumer recipe TEMPLATE.
+#
+# Adding a new AI tool = copy this to share/consumers/<tool>.sh (drop the
+# .template suffix so the installer picks it up), fill in the five verbs, then
+# re-run `quietshot install`.
+#
+# A consumer declares: a name, the portal app-id(s) it captures under, and how
+# to detect/wire/unwire it. The installer always also seeds the '' (unsandboxed)
+# app-id, so CLI-style tools usually need no app-ids at all.
+#
+# Env available in `install`: QS_QUIETSHOT_BIN (absolute path to the quietshot
+# CLI), QS_BINDIR, QS_REAL_LAUNCHER, MARKER, QS_BIN_AHEAD.
+#
+# Point the tool's screenshot-command override at:
+#   "$QS_QUIETSHOT_BIN {FILE} {X} {Y} {W} {H}"
+# Finding a tool's app-id (only needed if it captures under a sandbox/app
+# identity rather than ''): it's the app's .desktop basename, its systemd scope
+# name (app-<id>-PID.scope), or its flatpak/snap id. A wrong app-id silently
+# brings the prompt back — verify with `quietshot doctor`.
+set -euo pipefail
+
+case "${1:-}" in
+  name)    echo "MY-TOOL" ;;
+  app-ids) : ;;                                     # printf '%s\n' my-app-id  (one per line)
+  detect)  command -v MY-TOOL >/dev/null 2>&1 ;;    # exit 0 if installed
+  install) echo "  MY-TOOL: set its screenshot command to: ${QS_QUIETSHOT_BIN:-quietshot} {FILE} {X} {Y} {W} {H}" ;;
+  uninstall) : ;;                                   # undo whatever install did
+  *) echo "usage: $(basename "$0") {name|app-ids|detect|install|uninstall}" >&2; exit 2 ;;
+esac
